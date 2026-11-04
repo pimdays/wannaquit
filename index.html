@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#f5f7f9" />
   <title>Flight Setup</title>
-  <link rel="stylesheet" href="styles.css?v=22" />
+  <link rel="stylesheet" href="styles.css?v=23" />
 </head>
 <body>
   <main class="app-shell">
@@ -75,10 +75,16 @@
 
         <label class="field field-position">
           <span>Crew position</span>
-          <div class="position-input-wrap">
-            <span class="position-prefix">P</span>
-            <input id="crewPosition" type="text" inputmode="numeric" maxlength="1" pattern="[1-8]" autocomplete="off" required />
-          </div>
+          <input
+            id="crewPosition"
+            class="crew-position-input"
+            type="text"
+            maxlength="2"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            required
+          />
         </label>
 
         <label class="field field-pax">
@@ -258,6 +264,6 @@
 
   <script src="app-data.js?v=6"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="app.js?v=22"></script>
+  <script src="app.js?v=23"></script>
 </body>
 </html>

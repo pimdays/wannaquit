@@ -1193,3 +1193,13 @@ input[type=number] { appearance: textfield; -moz-appearance: textfield; }
   color: #167cb5;
   font-weight: 900;
 }
+
+
+/* v23: Crew position supports P1-P8 plus A1/A2 */
+.crew-position-input {
+  width: 100%;
+  text-transform: uppercase;
+  text-align: center;
+  font-weight: 900;
+  letter-spacing: .06em;
+}

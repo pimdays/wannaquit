@@ -9,6 +9,43 @@
   const form = $('drillForm');
   const aircraftSelect = $('aircraftSelect');
   const crewPosition = $('crewPosition');
+
+  function normalizeCrewPosition(value) {
+    const raw = String(value || '').toUpperCase().replace(/\s+/g, '');
+
+    if (/^[1-8]$/.test(raw)) return `P${raw}`;
+    if (/^P[1-8]$/.test(raw)) return raw;
+    if (/^A[12]$/.test(raw)) return raw;
+
+    return raw.replace(/[^PA0-9]/g, '').slice(0, 2);
+  }
+
+  function isValidCrewPosition(value) {
+    return /^(P[1-8]|A[12])$/.test(normalizeCrewPosition(value));
+  }
+
+  function getAssistPositionData(position) {
+    if (position === 'A1') {
+      return {
+        passengerSafetyBriefingStation: 'IN FRONT OF ROW 1 (PORT SIDE)',
+        cleaningZone: null,
+        securityCheckAreas: [],
+        equipmentChecklist: []
+      };
+    }
+
+    if (position === 'A2') {
+      return {
+        passengerSafetyBriefingStation: 'Not specified in the supplied CCM',
+        cleaningZone: null,
+        securityCheckAreas: [],
+        equipmentChecklist: []
+      };
+    }
+
+    return null;
+  }
+
   const resultSection = $('resultSection');
   const equipmentDiagramDialog = $('equipmentDiagramDialog');
 
@@ -862,7 +899,10 @@
         const restored = byRegistration?.registration || byOldIndex?.registration;
         if (restored) aircraftSelect.value = restored;
       }
-      if (/^[1-8]$/.test(saved.crewPosition || '')) crewPosition.value = saved.crewPosition;
+      if (saved.crewPosition) {
+        const restoredPosition = normalizeCrewPosition(saved.crewPosition);
+        if (isValidCrewPosition(restoredPosition)) crewPosition.value = restoredPosition;
+      }
       if (saved.departureDate) $('departureDate').value = normalizeSavedDate(saved.departureDate);
       if (saved.departureTime) $('departureTime').value = saved.departureTime;
       if (saved.arrivalTime) $('arrivalTime').value = saved.arrivalTime;
@@ -877,16 +917,21 @@
     if (!form.reportValidity()) return;
 
     const { entry, aircraft } = getSelectedAircraft();
-    const positionNumber = crewPosition.value.trim();
-    if (!/^[1-8]$/.test(positionNumber)) {
-      crewPosition.setCustomValidity('Enter a crew position from 1 to 8.');
+    const position = normalizeCrewPosition(crewPosition.value);
+
+    if (!isValidCrewPosition(position)) {
+      crewPosition.setCustomValidity('Enter P1-P8, A1, or A2.');
       crewPosition.reportValidity();
       crewPosition.setCustomValidity('');
       return;
     }
 
-    const position = `P${positionNumber}`;
-    const positionData = aircraft.positions[position];
+    crewPosition.value = position;
+
+    const positionData =
+      aircraft.positions[position] ||
+      getAssistPositionData(position);
+
     if (!positionData) {
       alert(`No drill data found for ${position}.`);
       return;
@@ -938,7 +983,10 @@
 
     currentAircraftForPreflight = aircraft;
 
-    const cleaningZone = positionData.cleaningZone || 'Not available in the supplied cleaning-zone chart.';
+    const cleaningZone = positionData.cleaningZone ||
+      (position.startsWith('A')
+        ? 'No position-specific cleaning zone is defined for this assist crew position in the supplied source.'
+        : 'Not available in the supplied cleaning-zone chart.');
     $('cleaningZone').textContent = cleaningZone;
     $('cleaningZone').classList.add('preflight-target');
     $('cleaningZone').tabIndex = 0;
@@ -1302,7 +1350,29 @@
   });
 
   crewPosition.addEventListener('input', () => {
-    crewPosition.value = crewPosition.value.replace(/[^1-8]/g, '').slice(0, 1);
+    let value = String(crewPosition.value || '').toUpperCase().replace(/\s+/g, '');
+
+    // Keep old convenience: entering 1-8 is accepted and becomes P1-P8 on submit.
+    if (/^[1-8]$/.test(value)) {
+      crewPosition.value = value;
+      crewPosition.setCustomValidity('');
+      return;
+    }
+
+    crewPosition.value = value.replace(/[^PA0-9]/g, '').slice(0, 2);
+    crewPosition.setCustomValidity('');
+  });
+
+  crewPosition.addEventListener('blur', () => {
+    if (!crewPosition.value) return;
+
+    const normalized = normalizeCrewPosition(crewPosition.value);
+    if (isValidCrewPosition(normalized)) {
+      crewPosition.value = normalized;
+      crewPosition.setCustomValidity('');
+    } else {
+      crewPosition.setCustomValidity('Enter P1-P8, A1, or A2.');
+    }
   });
 
   ['departureTime', 'arrivalTime'].forEach((id) => {
@@ -1385,7 +1455,7 @@
     form.reset();
     updateRoutePreview();
     aircraftSelect.value = registrationIndex[0]?.registration || 'HS-XTC';
-    crewPosition.value = '2';
+    crewPosition.value = 'P2';
     setDefaultDate();
     resultSection.classList.add('hidden');
     if (equipmentDiagramDialog?.open) equipmentDiagramDialog.close();
@@ -1400,7 +1470,7 @@
   });
 
   if (!aircraftSelect.value) aircraftSelect.value = registrationIndex[0]?.registration || 'HS-XTC';
-  if (!crewPosition.value) crewPosition.value = '2';
+  if (!crewPosition.value) crewPosition.value = 'P2';
   setDefaultDate();
   restoreForm();
   updateRoutePreview();
