@@ -235,31 +235,31 @@
 
 
   const FLIGHT_ROUTES = {
-    '230': { origin: 'DMK', destination: 'DEL', salesTarget: 10000 },
-    '231': { origin: 'DEL', destination: 'DMK', salesTarget: 8000 },
+    '230': { origin: 'DMK', destination: 'DEL', salesTarget: 11000 },
+    '231': { origin: 'DEL', destination: 'DMK', salesTarget: 9900 },
 
-    '600': { origin: 'DMK', destination: 'NRT', salesTarget: 6400 },
-    '602': { origin: 'DMK', destination: 'NRT', salesTarget: 6200 },
-    '606': { origin: 'DMK', destination: 'NRT', salesTarget: 19000 },
-    '601': { origin: 'NRT', destination: 'DMK', salesTarget: 14600 },
-    '603': { origin: 'NRT', destination: 'DMK', salesTarget: 12600 },
-    '607': { origin: 'NRT', destination: 'DMK', salesTarget: 12600 },
+    '600': { origin: 'DMK', destination: 'NRT', salesTarget: 6000 },
+    '602': { origin: 'DMK', destination: 'NRT', salesTarget: 5000 },
+    '606': { origin: 'DMK', destination: 'NRT', salesTarget: 16000 },
+    '601': { origin: 'NRT', destination: 'DMK', salesTarget: 20000 },
+    '603': { origin: 'NRT', destination: 'DMK', salesTarget: 22000 },
+    '607': { origin: 'NRT', destination: 'DMK', salesTarget: 19000 },
 
-    '610': { origin: 'DMK', destination: 'KIX', salesTarget: 17000 },
-    '612': { origin: 'DMK', destination: 'KIX', salesTarget: 6800 },
+    '610': { origin: 'DMK', destination: 'KIX', salesTarget: 13000 },
+    '612': { origin: 'DMK', destination: 'KIX', salesTarget: 4000 },
     '614': { origin: 'DMK', destination: 'KIX', salesTarget: null },
-    '611': { origin: 'KIX', destination: 'DMK', salesTarget: 11000 },
-    '613': { origin: 'KIX', destination: 'DMK', salesTarget: 14000 },
+    '611': { origin: 'KIX', destination: 'DMK', salesTarget: 13000 },
+    '613': { origin: 'KIX', destination: 'DMK', salesTarget: 18000 },
     '615': { origin: 'KIX', destination: 'DMK', salesTarget: null },
 
-    '620': { origin: 'DMK', destination: 'CTS', salesTarget: 7500 },
-    '621': { origin: 'CTS', destination: 'DMK', salesTarget: 17800 },
+    '620': { origin: 'DMK', destination: 'CTS', salesTarget: 7800 },
+    '621': { origin: 'CTS', destination: 'DMK', salesTarget: 18000 },
 
-    '638': { origin: 'DMK', destination: 'NGO', salesTarget: 4500 },
-    '639': { origin: 'NGO', destination: 'DMK', salesTarget: 7100 },
+    '638': { origin: 'DMK', destination: 'NGO', salesTarget: 5400 },
+    '639': { origin: 'NGO', destination: 'DMK', salesTarget: 12000 },
 
-    '864': { origin: 'DMK', destination: 'ALA', salesTarget: 9500 },
-    '865': { origin: 'ALA', destination: 'DMK', salesTarget: 4300 }
+    '864': { origin: 'DMK', destination: 'ALA', salesTarget: 12000 },
+    '865': { origin: 'ALA', destination: 'DMK', salesTarget: 6400 }
   };
 
   function getFlightRoute(flightNumber) {
@@ -391,7 +391,9 @@
     'HS-XTN': 'standard-363',
     'HS-XTO': 'complex-type-i',
     'HS-XTQ': 'complex-type-i',
-    'HS-XTP': 'all-ey-type-ii'
+    'HS-XTP': 'all-ey-type-ii',
+    'HS-XTR': 'all-ey-type-ib',
+    'HS-XTS': 'all-ey-type-ib'
   };
 
   const EQUIPMENT_REFERENCE = {
@@ -539,6 +541,11 @@
           { location: 'OHB ROW 63 JK (SPARE KIT)', quantity: 2 }
         ]
       }
+    },
+    'all-ey-type-ib': {
+      title: 'All EY Type I-B',
+      image: 'diagram-all-ey-type-ib.webp',
+      source: 'Appendix D5-8 · All EY Type I-B'
     }
   };
 
@@ -803,9 +810,11 @@
         </article>`;
     }).join('');
 
-    $('equipmentLocationSource').textContent = reference
+    $('equipmentLocationSource').textContent = reference?.equipment
       ? `Source: ${reference.source}`
-      : 'Source: Emergency Drill Checklist data. The supplied diagram PDF does not include All EY Type I-B.';
+      : reference
+        ? `Key equipment: Emergency Drill Checklist data · Diagram: ${reference.source}`
+        : 'Source: Emergency Drill Checklist data.';
 
     const title = reference?.title || (aircraft.ui?.label || aircraft.name);
     $('equipmentDiagramTitle').textContent = title;
