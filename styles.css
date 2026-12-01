@@ -1203,3 +1203,294 @@ input[type=number] { appearance: textfield; -moz-appearance: textfield; }
   font-weight: 900;
   letter-spacing: .06em;
 }
+
+
+/* v25 - iPad-friendly calendar and clock pickers */
+.picker-input-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid #d8e0e6;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.picker-display-input {
+  width: 100%;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  background: #fff;
+}
+
+.picker-trigger {
+  border: 0;
+  border-left: 1px solid #d8e0e6;
+  background: #eef4f8;
+  color: #316281;
+  font-size: 20px;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.app-picker-dialog {
+  width: min(420px, calc(100vw - 32px));
+  max-width: 420px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.app-picker-dialog::backdrop {
+  background: rgba(20, 31, 42, .34);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.picker-dialog-card {
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 22px 70px rgba(0, 0, 0, .24);
+}
+
+.calendar-card {
+  padding: 14px 16px 10px;
+}
+
+.calendar-toolbar {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+}
+
+.calendar-toolbar strong {
+  text-align: center;
+  font-size: 18px;
+}
+
+.calendar-nav {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #5b6570;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.calendar-nav:active {
+  background: #eef3f6;
+}
+
+.calendar-weekdays,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.calendar-weekdays {
+  padding: 8px 0 5px;
+  color: #5e6872;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.calendar-day {
+  aspect-ratio: 1;
+  min-height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #26313a;
+  font-size: 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.calendar-day.outside {
+  color: #aab0b5;
+}
+
+.calendar-day.today:not(.selected) {
+  box-shadow: inset 0 0 0 1.5px #2492cd;
+  color: #1477aa;
+  font-weight: 850;
+}
+
+.calendar-day.selected {
+  background: #1787c2;
+  color: #fff;
+  font-weight: 900;
+}
+
+.picker-dialog-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 12px;
+}
+
+.picker-action-spacer {
+  flex: 1;
+}
+
+.picker-text-btn {
+  min-height: 40px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #6d35a8;
+  font-size: 13px;
+  font-weight: 900;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.picker-text-btn:active {
+  background: #f2ecf8;
+}
+
+.picker-ok {
+  color: #61309a;
+}
+
+.time-card {
+  padding: 18px 18px 10px;
+}
+
+.time-picker-label {
+  margin: 0 0 12px;
+  color: #5d6670;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+
+.time-picker-top {
+  display: grid;
+  grid-template-columns: 86px 22px 86px 62px;
+  align-items: stretch;
+  justify-content: center;
+  gap: 5px;
+}
+
+.time-number-display {
+  min-height: 68px;
+  border: 0;
+  border-radius: 7px;
+  background: #ececec;
+  color: #171717;
+  font-size: 39px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.time-number-display.active {
+  background: #efe3fb;
+  color: #6f00d9;
+}
+
+.time-colon {
+  display: grid;
+  place-items: center;
+  font-size: 38px;
+  font-weight: 900;
+}
+
+.ampm-toggle {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  border: 1px solid #baa5cc;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.ampm-toggle button {
+  border: 0;
+  background: #fff;
+  color: #51465a;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.ampm-toggle button + button {
+  border-top: 1px solid #baa5cc;
+}
+
+.ampm-toggle button.active {
+  background: #eee0fa;
+  color: #7130aa;
+}
+
+.clock-face {
+  position: relative;
+  width: min(290px, 72vw);
+  aspect-ratio: 1;
+  margin: 26px auto 13px;
+  border-radius: 50%;
+  background: #ededed;
+}
+
+.clock-face::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #7410d8;
+  transform: translate(-50%, -50%);
+}
+
+.clock-number {
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #232323;
+  font-size: 13px;
+  font-weight: 750;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  z-index: 2;
+  touch-action: manipulation;
+}
+
+.clock-number.selected {
+  background: #7410d8;
+  color: #fff;
+  font-size: 15px;
+}
+
+.time-actions {
+  padding-top: 2px;
+}
+
+@media (max-width: 640px) {
+  .app-picker-dialog {
+    width: min(390px, calc(100vw - 20px));
+  }
+
+  .time-picker-top {
+    grid-template-columns: 78px 18px 78px 58px;
+  }
+
+  .time-number-display {
+    font-size: 34px;
+  }
+}

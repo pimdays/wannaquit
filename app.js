@@ -642,6 +642,184 @@
     }).format(date);
   }
 
+
+  const datePickerDialog = $('datePickerDialog');
+  const timePickerDialog = $('timePickerDialog');
+
+  let calendarCursor = new Date();
+  let calendarSelected = new Date();
+
+  let activeTimeTarget = null;
+  let timePickerHour12 = 12;
+  let timePickerMinute = 0;
+  let timePickerPeriod = 'AM';
+  let timePickerStep = 'hour';
+
+  function cloneDateOnly(date) {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  }
+
+  function dateFromInputOrToday() {
+    const parsed = parseDateInput($('departureDate').value);
+    if (!parsed) return cloneDateOnly(new Date());
+    return new Date(parsed.year, parsed.month - 1, parsed.day);
+  }
+
+  function sameDate(a, b) {
+    return a &&
+      b &&
+      a.getFullYear() === b.getFullYear() &&
+      a.getMonth() === b.getMonth() &&
+      a.getDate() === b.getDate();
+  }
+
+  function renderCalendar() {
+    const year = calendarCursor.getFullYear();
+    const month = calendarCursor.getMonth();
+    const today = cloneDateOnly(new Date());
+
+    $('calendarMonthTitle').textContent = new Intl.DateTimeFormat('en-US', {
+      month: 'long',
+      year: 'numeric'
+    }).format(new Date(year, month, 1));
+
+    const firstDay = new Date(year, month, 1);
+    const start = new Date(year, month, 1 - firstDay.getDay());
+
+    const cells = [];
+    for (let i = 0; i < 42; i += 1) {
+      const day = new Date(start);
+      day.setDate(start.getDate() + i);
+
+      const outside = day.getMonth() !== month;
+      const selected = sameDate(day, calendarSelected);
+      const isToday = sameDate(day, today);
+
+      cells.push(`
+        <button
+          type="button"
+          class="calendar-day${outside ? ' outside' : ''}${selected ? ' selected' : ''}${isToday ? ' today' : ''}"
+          data-calendar-date="${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}"
+          aria-label="${day.toDateString()}"
+        >${day.getDate()}</button>
+      `);
+    }
+
+    $('calendarGrid').innerHTML = cells.join('');
+  }
+
+  function openDatePicker() {
+    calendarSelected = dateFromInputOrToday();
+    calendarCursor = new Date(calendarSelected.getFullYear(), calendarSelected.getMonth(), 1);
+    renderCalendar();
+
+    if (typeof datePickerDialog.showModal === 'function') {
+      datePickerDialog.showModal();
+    } else {
+      datePickerDialog.setAttribute('open', '');
+    }
+  }
+
+  function closeDatePicker() {
+    if (typeof datePickerDialog.close === 'function') datePickerDialog.close();
+    else datePickerDialog.removeAttribute('open');
+  }
+
+  function parseExistingTimeOrNow(targetId) {
+    const value = $(targetId).value;
+    const parsed = parse24hTime(value);
+    if (parsed) {
+      const hour24 = parsed.dayOffset ? 0 : parsed.hour;
+      return { hour: hour24, minute: parsed.minute };
+    }
+
+    const now = new Date();
+    return { hour: now.getHours(), minute: now.getMinutes() };
+  }
+
+  function setTimePickerFrom24h(hour24, minute) {
+    timePickerPeriod = hour24 >= 12 ? 'PM' : 'AM';
+    timePickerHour12 = hour24 % 12 || 12;
+    timePickerMinute = Number(minute) || 0;
+    updateTimePickerHeader();
+  }
+
+  function timePickerHour24() {
+    const base = timePickerHour12 % 12;
+    return timePickerPeriod === 'PM' ? base + 12 : base;
+  }
+
+  function updateTimePickerHeader() {
+    $('timeHourDisplay').textContent = String(timePickerHour12).padStart(2, '0');
+    $('timeMinuteDisplay').textContent = String(timePickerMinute).padStart(2, '0');
+
+    $('timeHourDisplay').classList.toggle('active', timePickerStep === 'hour');
+    $('timeMinuteDisplay').classList.toggle('active', timePickerStep === 'minute');
+
+    $('timeAmBtn').classList.toggle('active', timePickerPeriod === 'AM');
+    $('timePmBtn').classList.toggle('active', timePickerPeriod === 'PM');
+
+    renderClockFace();
+  }
+
+  function renderClockFace() {
+    const face = $('clockFace');
+    const values = timePickerStep === 'hour'
+      ? Array.from({ length: 12 }, (_, i) => i + 1)
+      : Array.from({ length: 12 }, (_, i) => i * 5);
+
+    const selectedValue = timePickerStep === 'hour'
+      ? timePickerHour12
+      : Math.round(timePickerMinute / 5) * 5 % 60;
+
+    face.innerHTML = values.map((value, index) => {
+      const angle = (index * 30 - 60) * Math.PI / 180;
+      const radius = 40;
+      const x = 50 + radius * Math.cos(angle);
+      const y = 50 + radius * Math.sin(angle);
+      const label = timePickerStep === 'minute'
+        ? String(value).padStart(2, '0')
+        : String(value);
+
+      return `
+        <button
+          type="button"
+          class="clock-number${value === selectedValue ? ' selected' : ''}"
+          data-clock-value="${value}"
+          style="left:${x}%;top:${y}%"
+        >${label}</button>
+      `;
+    }).join('');
+  }
+
+  function openTimePicker(targetId) {
+    activeTimeTarget = targetId;
+    const value = parseExistingTimeOrNow(targetId);
+    timePickerStep = 'hour';
+    setTimePickerFrom24h(value.hour, value.minute);
+
+    if (typeof timePickerDialog.showModal === 'function') {
+      timePickerDialog.showModal();
+    } else {
+      timePickerDialog.setAttribute('open', '');
+    }
+  }
+
+  function closeTimePicker() {
+    if (typeof timePickerDialog.close === 'function') timePickerDialog.close();
+    else timePickerDialog.removeAttribute('open');
+    activeTimeTarget = null;
+  }
+
+  function commitTimePicker() {
+    if (!activeTimeTarget) return;
+    const hh = String(timePickerHour24()).padStart(2, '0');
+    const mm = String(timePickerMinute).padStart(2, '0');
+    $(activeTimeTarget).value = `${hh}${mm}`;
+    $(activeTimeTarget).setCustomValidity('');
+    closeTimePicker();
+  }
+
   function getSelectedAircraft() {
     const selectedRegistration = aircraftSelect.value;
     const entry = registrationIndex.find((item) => item.registration === selectedRegistration);
@@ -1332,24 +1510,102 @@
 
   $('downloadPdfBtn').addEventListener('click', downloadResultPdf);
 
-  $('departureDate').addEventListener('input', (event) => {
-    const digits = event.target.value.replace(/\D/g, '').slice(0, 8);
-    let formatted = digits;
 
-    if (digits.length > 4) {
-      formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
-    } else if (digits.length > 2) {
-      formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
-    }
+  $('departureDate').addEventListener('click', openDatePicker);
+  document.querySelector('[data-open-picker="date"]').addEventListener('click', openDatePicker);
 
-    event.target.value = formatted;
-    event.target.setCustomValidity('');
+  $('calendarPrevMonth').addEventListener('click', () => {
+    calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() - 1, 1);
+    renderCalendar();
   });
 
-  $('departureDate').addEventListener('blur', (event) => {
-    if (!event.target.value) return;
-    const valid = parseDateInput(event.target.value);
-    event.target.setCustomValidity(valid ? '' : 'Enter the date as DD/MM/YYYY, for example 16/09/2026.');
+  $('calendarNextMonth').addEventListener('click', () => {
+    calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + 1, 1);
+    renderCalendar();
+  });
+
+  $('calendarGrid').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-calendar-date]');
+    if (!button) return;
+
+    const [year, month, day] = button.dataset.calendarDate.split('-').map(Number);
+    calendarSelected = new Date(year, month - 1, day);
+    calendarCursor = new Date(year, month - 1, 1);
+    renderCalendar();
+  });
+
+  $('calendarToday').addEventListener('click', () => {
+    calendarSelected = cloneDateOnly(new Date());
+    calendarCursor = new Date(calendarSelected.getFullYear(), calendarSelected.getMonth(), 1);
+    renderCalendar();
+  });
+
+  $('calendarCancel').addEventListener('click', closeDatePicker);
+
+  $('calendarOk').addEventListener('click', () => {
+    $('departureDate').value = formatDateInput(calendarSelected);
+    $('departureDate').setCustomValidity('');
+    closeDatePicker();
+  });
+
+  datePickerDialog.addEventListener('click', (event) => {
+    if (event.target === datePickerDialog) closeDatePicker();
+  });
+
+  ['departureTime', 'arrivalTime'].forEach((id) => {
+    $(id).addEventListener('click', () => openTimePicker(id));
+  });
+
+  document.querySelectorAll('[data-open-picker="time"]').forEach((button) => {
+    button.addEventListener('click', () => openTimePicker(button.dataset.timeTarget));
+  });
+
+  $('timeHourDisplay').addEventListener('click', () => {
+    timePickerStep = 'hour';
+    updateTimePickerHeader();
+  });
+
+  $('timeMinuteDisplay').addEventListener('click', () => {
+    timePickerStep = 'minute';
+    updateTimePickerHeader();
+  });
+
+  $('timeAmBtn').addEventListener('click', () => {
+    timePickerPeriod = 'AM';
+    updateTimePickerHeader();
+  });
+
+  $('timePmBtn').addEventListener('click', () => {
+    timePickerPeriod = 'PM';
+    updateTimePickerHeader();
+  });
+
+  $('clockFace').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-clock-value]');
+    if (!button) return;
+
+    const value = Number(button.dataset.clockValue);
+    if (timePickerStep === 'hour') {
+      timePickerHour12 = value;
+      timePickerStep = 'minute';
+    } else {
+      timePickerMinute = value;
+    }
+
+    updateTimePickerHeader();
+  });
+
+  $('timeNowBtn').addEventListener('click', () => {
+    const now = new Date();
+    timePickerStep = 'hour';
+    setTimePickerFrom24h(now.getHours(), now.getMinutes());
+  });
+
+  $('timeCancelBtn').addEventListener('click', closeTimePicker);
+  $('timeOkBtn').addEventListener('click', commitTimePicker);
+
+  timePickerDialog.addEventListener('click', (event) => {
+    if (event.target === timePickerDialog) closeTimePicker();
   });
 
   $('flightNumber').addEventListener('input', (event) => {
@@ -1382,12 +1638,6 @@
     } else {
       crewPosition.setCustomValidity('Enter P1-P8, A1, or A2.');
     }
-  });
-
-  ['departureTime', 'arrivalTime'].forEach((id) => {
-    $(id).addEventListener('input', (event) => {
-      event.target.value = event.target.value.replace(/\D/g, '').slice(0, 4);
-    });
   });
 
   $('paxCount').addEventListener('input', (event) => {
@@ -1466,6 +1716,8 @@
     aircraftSelect.value = registrationIndex[0]?.registration || 'HS-XTC';
     crewPosition.value = 'P2';
     setDefaultDate();
+    $('departureTime').value = '';
+    $('arrivalTime').value = '';
     resultSection.classList.add('hidden');
     if (equipmentDiagramDialog?.open) equipmentDiagramDialog.close();
   });
